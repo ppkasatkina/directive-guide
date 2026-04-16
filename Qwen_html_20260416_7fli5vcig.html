@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Яндекс Директ Про - Интерактивный гид</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #fff;
+            display: flex;
+            min-height: 100vh;
+            color: #333;
+        }
+        .sidebar {
+            width: 240px;
+            background: #fff;
+            border-right: 1px solid #e1e4e8;
+            padding: 12px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        .logo-section {
+            padding: 8px 16px 16px;
+            border-bottom: 1px solid #f0f2f5;
+            margin-bottom: 8px;
+        }
+        .logo-text { font-size: 16px; font-weight: 600; color: #333; }
+        .logo-text span { color: #005fff; }
+        .add-btn {
+            margin: 8px 16px 12px;
+            padding: 8px 16px;
+            background: #005fff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            width: calc(100% - 32px);
+            text-align: center;
+        }
+        .add-btn:hover { background: #004ecc; }
+        .menu-item { margin: 2px 8px; }
+        .menu-button {
+            width: 100%;
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 13px;
+            color: #333;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-button:hover { background: #f5f7fa; }
+        .menu-button.active {
+            background: #fff;
+            box-shadow: 0 0 0 1px #333;
+            font-weight: 500;
+        }
+        .menu-button .arrow {
+            transition: transform 0.3s;
+            font-size: 10px;
+            color: #999;
+        }
+        .menu-button.active .arrow { transform: rotate(180deg); }
+        .description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            margin: 0 8px;
+        }
+        .description.show {
+            max-height: 300px;
+            margin: 2px 8px 8px;
+        }
+        .description-content {
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.5;
+            background: #fff4f2;
+            border-radius: 4px;
+            border-left: 3px solid #fc3f1d;
+        }
+        .description-content strong {
+            color: #333;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-header {
+            background: #fff;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .tabs { display: flex; gap: 0; padding: 0; }
+        .tab {
+            padding: 12px 16px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            color: #999;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab:hover { color: #333; }
+        .tab.active {
+            color: #333;
+            border-bottom-color: #333;
+            font-weight: 500;
+        }
+        .tab .arrow-icon {
+            transition: transform 0.3s;
+            font-size: 10px;
+            color: #999;
+        }
+        .tab .arrow-icon.rotate { transform: rotate(180deg); }
+        .tab-description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .tab-description.show { max-height: 100px; }
+        .tab-description-content {
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+        .tab-description-content strong { color: #333; }
+        .filters-bar {
+            background: #f5f7fa;
+            padding: 12px 24px;
+            border-bottom: 1px solid #e1e4e8;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 6px 12px;
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-btn:hover { border-color: #ccc; }
+        .filter-btn.search-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 6px 12px;
+        }
+        .search-input {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            color: #333;
+            width: 100%;
+        }
+        .search-input::placeholder { color: #999; }
+        .filter-dropdown { position: relative; }
+        .filter-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+            min-width: 200px;
+            margin-top: 4px;
+        }
+        .filter-dropdown-content.show { display: block; }
+        .filter-option {
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+        }
+        .filter-option:hover { background: #f5f7fa; }
+        .filter-options-btn {
+            width: 32px;
+            height: 32px;
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        .filter-options-btn:hover { background: #f5f7fa; }
+        .filter-options-btn svg { width: 16px; height: 16px; }
+        .table-container { overflow-x: auto; }
+        .campaigns-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .campaigns-table th {
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 1px solid #e1e4e8;
+            white-space: nowrap;
+            font-size: 12px;
+            user-select: none;
+        }
+        .campaigns-table th .header-content {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .campaigns-table th .toggle-arrow {
+            font-size: 10px;
+            color: #999;
+            cursor: pointer;
+            margin-left: 4px;
+            transition: transform 0.3s;
+            display: inline-block;
+        }
+        .campaigns-table th .toggle-arrow.active {
+            transform: rotate(180deg);
+            color: #fc3f1d;
+        }
+        .column-description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #fff4f2;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .column-description.show { max-height: 80px; }
+        .column-description-content {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+            border-left: 3px solid #fc3f1d;
+            background: #fff;
+            margin: 4px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .campaigns-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f2f5;
+            color: #333;
+        }
+        .campaigns-table tr:hover { background: #f8f9fa; }
+        .campaign-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        .campaign-id {
+            color: #666;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .campaign-name {
+            color: #333;
+            font-weight: 500;
+        }
+        .campaign-edit {
+            color: #005fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .campaign-edit:hover { text-decoration: underline; }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #666;
+            font-size: 13px;
+        }
+        .status-icon { font-size: 12px; }
+        .budget-amount { font-weight: 500; }
+        .budget-type {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        .places {
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .metric {
+            color: #999;
+            font-size: 13px;
+        }
+        .metric.highlight { color: #333; }
+        .menu-dots {
+            color: #999;
+            cursor: pointer;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+        .search-info {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            z-index: 1000;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .search-info.show { display: block; }
+        .search-info-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e1e4e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .search-info-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        .search-info-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        .search-info-close:hover {
+            background: #f5f7fa;
+            color: #333;
+        }
+        .search-info-body { padding: 20px; }
+        .search-info-section { margin-bottom: 20px; }
+        .search-info-section:last-child { margin-bottom: 0; }
+        .search-info-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-info-section h4 .icon {
+            width: 24px;
+            height: 24px;
+            background: #005fff;
+            color: #fff;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .search-info-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px 12px;
+        }
+        .search-info-item {
+            font-size: 13px;
+            color: #666;
+            padding: 4px 8px;
+            background: #f8f9fa;
+            border-radius: 3px;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        .overlay.show { display: block; }
+    </style>
+</head>
+<body>
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-text">Директ <span>Про</span></div>
+        </div>
+        <button class="add-btn">Добавить</button>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('overview')">
+                <span>Обзор</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="overview">
+                <div class="description-content">
+                    <strong>Главная страница</strong>
+                    Общая статистика, рекомендации и быстрый доступ к основным функциям.
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button active" onclick="toggleDescription('campaigns')">
+                <span>Кампании</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="campaigns">
+                <div class="description-content">
+                    <strong>Управление рекламой</strong>
+                    Раздел управления всеми рекламными кампаниями (создание, редактирование, запуск, остановка)
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('recommendations')">
+                <span>Рекомендации</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="recommendations">
+                <div class="description-content">
+                    <strong>Советы от Яндекса</strong>
+                    Тут появляются Автоматические советы от Яндекс по улучшению кампаний (оптимизация ставок, улучшение объявлений и т.д.).
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('conversions')">
+                <span>Конверсии</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="conversions">
+                <div class="description-content">
+                    <strong>Целевые действия</strong>
+                    Настройка и отслеживание целей: что считать результатом (звонок, заявка, покупка).
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('statistics')">
+                <span>Статистика</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="statistics">
+                <div class="description-content">
+                    <strong>Отчеты и аналитика</strong>
+                    Смотрим сколько потратили, сколько получили клиентов, какая реклама работает.<br><br>
+                    • Новый мастер отчетов<br>
+                    • Мои отчеты<br>
+                    • Библиотека отчетов<br>
+                    • Статистика по всем кампаниям<br>
+                    • Мастер отчетов<br>
+                    • Заказ отчетов
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('library')">
+                <span>Библиотека</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="library">
+                <div class="description-content">
+                    <strong>Хранилище заготовок</strong>
+                    Хранилище заготовок: шаблоны объявлений, списки клиентов, товары. Чтобы не создавать заново.<br><br>
+                    • Ретаргетинг и аудитории<br>
+                    • Фиды товаров<br>
+                    • Минус-фразы<br>
+                    • Промокоды<br>
+                    • Шаблоны объявлений
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('tools')">
+                <span>Инструменты</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="tools">
+                <div class="description-content">
+                    <strong>Полезные функции</strong><br><br>
+                    • Прогноз бюджета (сколько потратите на рекламу)<br>
+                    • Подбор слов (вордстат, поиск ключевых слов)<br>
+                    • История изменений (кто, что делал в аккаунте)<br>
+                    • Директ Коммандер (программа для массового управления рекламой в Яндекс Директе, работает без интернета)<br>
+                    • Управление кампаниями с помощью XLS и XLSX (загрузка, выгрузка и копирование кампаний)<br>
+                    • Поиск дублей<br>
+                    • Представители клиента, тут мы выдаем доступы (Представителя на вход или Управляющий аккаунт)<br>
+                    • Заявки на перенос (это наш 2 вариант создания аккаунтов в кабинете eLama, перенос своего аккаунта из Яндекс Директ в elama)
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('information')">
+                <span>Информация</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="information">
+                <div class="description-content">
+                    <strong>Помощь и поддержка</strong><br><br>
+                    • Справка<br>
+                    • Служба поддержки<br>
+                    • Новости сервиса<br>
+                    • Документация
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('search')">
+                <span>Поиск</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="search">
+                <div class="description-content">
+                    <strong>Поиск по аккаунту</strong>
+                    Поиск по всем объектам аккаунта (кампании, объявления, фразы)
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('admin')">
+                <span>Администрирование</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="admin">
+                <div class="description-content">
+                    <strong>Настройки аккаунта</strong><br><br>
+                    • Отчет<br>
+                    • Общее<br>
+                    • Управление<br>
+                    • Просмотр истории
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-item">
+            <button class="menu-button" onclick="toggleDescription('clients')">
+                <span>Мои клиенты</span><span class="arrow">▼</span>
+            </button>
+            <div class="description" id="clients">
+                <div class="description-content">
+                    <strong>Для агентств</strong>
+                    Раздел для агентств и специалистов по работе с несколькими аккаунтами клиентов. В этом разделе можно найти кабинеты агентств, которые ведут своих клиентов через eLama.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-header">
+            <div class="tabs">
+                <button class="tab active" onclick="toggleTab(this, 'tab-campaigns')">
+                    Кампании <span class="arrow-icon">▼</span>
+                </button>
+                <button class="tab" onclick="toggleTab(this, 'tab-groups')">
+                    Группы <span class="arrow-icon">▼</span>
+                </button>
+                <button class="tab" onclick="toggleTab(this, 'tab-ads')">
+                    Объявления <span class="arrow-icon">▼</span>
+                </button>
+                <button class="tab" onclick="toggleTab(this, 'tab-bids')">
+                    Ставки и фразы <span class="arrow-icon">▼</span>
+                </button>
+                <button class="tab" onclick="toggleTab(this, 'tab-audience')">
+                    Сегменты аудитории <span class="arrow-icon">▼</span>
+                </button>
+                <button class="tab" onclick="toggleTab(this, 'tab-profiles')">
+                    Профили пользователей <span class="arrow-icon">▼</span>
+                </button>
+            </div>
+
+            <div class="tab-description" id="tab-campaigns">
+                <div class="tab-description-content">
+                    <strong>Кампании</strong>
+                    Список всех рекламных кампаний. Здесь вы видите общую статистику, управляете запуском и остановкой кампаний.
+                </div>
+            </div>
+            <div class="tab-description" id="tab-groups" style="display: none;">
+                <div class="tab-description-content">
+                    <strong>Группы объявлений</strong>
+                    Внутри каждой кампании есть группы. Группы объединяют объявления по темам, товарам или услугам.
+                </div>
+            </div>
+            <div class="tab-description" id="tab-ads" style="display: none;">
+                <div class="tab-description-content">
+                    <strong>Объявления</strong>
+                    Конкретные рекламные объявления, которые видят пользователи. Заголовки, тексты, картинки, ссылки.
+                </div>
+            </div>
+            <div class="tab-description" id="tab-bids" style="display: none;">
+                <div class="tab-description-content">
+                    <strong>Ставки и фразы</strong>
+                    Ключевые слова (по каким запросам показывать рекламу) и цена за клик (ставка).
+                </div>
+            </div>
+            <div class="tab-description" id="tab-audience" style="display: none;">
+                <div class="tab-description-content">
+                    <strong>Сегменты аудитории</strong>
+                    Настройка таргетинга: кому показывать рекламу (пол, возраст, интересы, поведение).
+                </div>
+            </div>
+            <div class="tab-description" id="tab-profiles" style="display: none;">
+                <div class="tab-description-content">
+                    <strong>Профили пользователей</strong>
+                    Управление доступами: кто имеет доступ к аккаунту и какие права у каждого пользователя.
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+            <div class="filter-btn search-btn">
+                <input type="text" class="search-input" placeholder="Поиск"><span>🔍</span>
+            </div>
+
+            <!-- Period Dropdown -->
+            <div class="filter-dropdown">
+                <button class="filter-btn" onclick="toggleDropdown('period-dropdown')">
+                    Последние 30 дней <span class="arrow-icon">▼</span>
+                </button>
+                <div class="filter-dropdown-content" id="period-dropdown">
+                    <div class="filter-option">Сегодня</div>
+                    <div class="filter-option">Вчера</div>
+                    <div class="filter-option">Последние 7 дней</div>
+                    <div class="filter-option">Последние 30 дней</div>
+                    <div class="filter-option">Свой период</div>
+                    <div style="margin-top: 4px; padding: 4px; background: #fff4f2; border-radius: 3px; font-size: 11px; color: #fc3f1d;">
+                        ⚠️ Для поиска кампаний можно выбрать нужный период или указать конкретные даты
+                    </div>
+                </div>
+            </div>
+
+            <!-- Type Dropdown -->
+            <div class="filter-dropdown">
+                <button class="filter-btn" onclick="toggleDropdown('type-dropdown')">
+                    Все типы кампаний <span class="arrow-icon">▼</span>
+                </button>
+                <div class="filter-dropdown-content" id="type-dropdown">
+                    <div class="filter-option">Все типы кампаний</div>
+                    <div class="filter-option">Поиск</div>
+                    <div class="filter-option">РСЯ</div>
+                    <div class="filter-option">Товарная кампания</div>
+                    <div style="margin-top: 4px; padding: 4px; background: #fff4f2; border-radius: 3px; font-size: 11px; color: #fc3f1d;">
+                        ⚠️ Можно отфильтровать по типу кампании
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Dropdown -->
+            <div class="filter-dropdown">
+                <button class="filter-btn" onclick="toggleDropdown('status-dropdown')">
+                    Все, кроме архивных <span class="arrow-icon">▼</span>
+                </button>
+                <div class="filter-dropdown-content" id="status-dropdown">
+                    <div class="filter-option">Все, кроме архивных</div>
+                    <div class="filter-option">Остановленные</div>
+                    <div class="filter-option">На модерации</div>
+                    <div class="filter-option">Отклоненные</div>
+                    <div class="filter-option" style="color: #fc3f1d; font-weight: 500;">
+                        Архивные
+                        <div style="margin-top: 4px; padding: 4px; background: #fff4f2; border-radius: 3px; font-size: 11px;">
+                            ⚠️ Тут часто прячется "Системная кампания" из-за которой не получается пополнить аккаунт (ее надо просто "Разархивировать" и повторить перевод)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="filter-options-btn" onclick="openSearchInfo()" title="Расширенный поиск">
+                <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                    <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                    <path d="M3 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm12 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Campaigns Table -->
+        <div class="table-container">
+            <table class="campaigns-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;"><input type="checkbox" class="campaign-checkbox"></th>
+                        <th><div class="header-content">№ <span class="toggle-arrow" onclick="toggleColumnDesc('col-number')">▼</span></div></th>
+                        <th><div class="header-content">Тип <span class="toggle-arrow" onclick="toggleColumnDesc('col-type')">▼</span></div></th>
+                        <th><div class="header-content">Название <span class="toggle-arrow" onclick="toggleColumnDesc('col-name')">▼</span></div></th>
+                        <th><div class="header-content">Статус <span class="toggle-arrow" onclick="toggleColumnDesc('col-status')">▼</span></div></th>
+                        <th><div class="header-content">Бюджет и стратегия <span class="toggle-arrow" onclick="toggleColumnDesc('col-budget')">▼</span></div></th>
+                        <th><div class="header-content">Места <span class="toggle-arrow" onclick="toggleColumnDesc('col-places')">▼</span></div></th>
+                        <th><div class="header-content">Расход, ₽ <span class="toggle-arrow" onclick="toggleColumnDesc('col-expense')">▼</span></div></th>
+                        <th><div class="header-content">Показы <span class="toggle-arrow" onclick="toggleColumnDesc('col-impressions')">▼</span></div></th>
+                        <th><div class="header-content">Клики <span class="toggle-arrow" onclick="toggleColumnDesc('col-clicks')">▼</span></div></th>
+                        <th><div class="header-content">Конверс... <span class="toggle-arrow" onclick="toggleColumnDesc('col-conversions')">▼</span></div></th>
+                        <th><div class="header-content">CPA, ₽ <span class="toggle-arrow" onclick="toggleColumnDesc('col-cpa')">▼</span></div></th>
+                        <th><div class="header-content">CPC, ₽ <span class="toggle-arrow" onclick="toggleColumnDesc('col-cpc')">▼</span></div></th>
+                        <th><div class="header-content">CTR, % <span class="toggle-arrow" onclick="toggleColumnDesc('col-ctr')">▼</span></div></th>
+                        <th><div class="header-content">Доход... <span class="toggle-arrow" onclick="toggleColumnDesc('col-income')">▼</span></div></th>
+                        <th><div class="header-content">ДРР, % <span class="toggle-arrow" onclick="toggleColumnDesc('col-drr')">▼</span></div></th>
+                        <th style="width: 40px;"></th>
+                    </tr>
+                </thead>
+            </table>
+
+            <!-- Column Descriptions -->
+            <div class="column-description" id="col-number"><div class="column-description-content"><strong>№</strong> Номер кампании (как порядковый номер)</div></div>
+            <div class="column-description" id="col-type"><div class="column-description-content"><strong>Тип</strong> Какая это реклама (на поиске, в сетях, товарная)</div></div>
+            <div class="column-description" id="col-name"><div class="column-description-content"><strong>Название</strong> Имя кампании (придумывает клиент)</div></div>
+            <div class="column-description" id="col-status"><div class="column-description-content"><strong>Статус</strong> Что с кампанией: работает, на проверке, остановлена, черновик</div></div>
+            <div class="column-description" id="col-budget"><div class="column-description-content"><strong>Бюджет и стратегия</strong> Сколько денег в день/неделю тратите и как управляете ставками</div></div>
+            <div class="column-description" id="col-places"><div class="column-description-content"><strong>Места</strong> Где показывается реклама (Поиск Яндекс, Карты, сайты-партнеры)</div></div>
+            <div class="column-description" id="col-expense"><div class="column-description-content"><strong>Расход, ₽</strong> Сколько денег уже потратили</div></div>
+            <div class="column-description" id="col-impressions"><div class="column-description-content"><strong>Показы</strong> Сколько раз показали рекламу людям</div></div>
+            <div class="column-description" id="col-clicks"><div class="column-description-content"><strong>Клики</strong> Сколько раз кликнули по рекламе (перешли на сайт)</div></div>
+            <div class="column-description" id="col-conversions"><div class="column-description-content"><strong>Конверсии</strong> Сколько людей сделали целевое действие (оставили заявку, купили)</div></div>
+            <div class="column-description" id="col-cpa"><div class="column-description-content"><strong>CPA, ₽</strong> Сколько стоит одна заявка/покупка (расход ÷ конверсии)</div></div>
+            <div class="column-description" id="col-cpc"><div class="column-description-content"><strong>CPC, ₽</strong> Сколько стоит один клик</div></div>
+            <div class="column-description" id="col-ctr"><div class="column-description-content"><strong>CTR, %</strong> Процент людей, которые кликнули после показа (чем выше, тем интереснее реклама)</div></div>
+            <div class="column-description" id="col-income"><div class="column-description-content"><strong>Доход</strong> Сколько денег заработали (если настроено)</div></div>
+            <div class="column-description" id="col-drr"><div class="column-description-content"><strong>ДРР, %</strong> Сколько процентов от дохода потратили на рекламу</div></div>
+
+            <table class="campaigns-table">
+                <tbody>
+                    <tr>
+                        <td></td>
+                        <td colspan="7" style="font-weight: 500; color: #666;">Итого</td>
+                        <td colspan="2" class="metric">21 000,00 ₽ в неделю</td>
+                        <td class="metric">0,00</td><td class="metric">0</td><td class="metric">0</td><td class="metric">0</td>
+                        <td></td><td></td><td class="metric">0,00</td><td></td><td></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="campaign-checkbox"></td>
+                        <td>
+                            <div class="campaign-id">№ 706800834</div>
+                            <div class="campaign-name">Системная кампания eLama</div>
+                            <div class="campaign-edit">Редактировать</div>
+                        </td>
+                        <td></td><td></td>
+                        <td><span class="status-badge"><span class="status-icon">✏️</span> Черновик</span></td>
+                        <td><div class="budget-amount">3 000,00 ₽ в день</div><div class="budget-type">Ручное управление ставками</div></td>
+                        <td><div class="places">Поиск<br>и Карты</div></td>
+                        <td class="metric">0,00</td><td class="metric">0</td><td class="metric">0</td><td class="metric">0</td>
+                        <td class="metric">-</td><td class="metric">0,00</td><td class="metric">0,00</td><td class="metric">0,00</td>
+                        <td class="metric">-</td><td class="menu-dots">⋮</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Search Info Modal -->
+    <div class="overlay" id="overlay" onclick="closeSearchInfo()"></div>
+    <div class="search-info" id="searchInfo">
+        <div class="search-info-header">
+            <h3>🔍 Расширенный поиск</h3>
+            <button class="search-info-close" onclick="closeSearchInfo()">×</button>
+        </div>
+        <div class="search-info-body">
+            <div class="search-info-section">
+                <h4><span class="icon">2</span>По параметрам</h4>
+                <div class="search-info-list">
+                    <div class="search-info-item">№ кампании</div><div class="search-info-item">Тип кампании</div>
+                    <div class="search-info-item">Название</div><div class="search-info-item">Дата начала</div>
+                    <div class="search-info-item">Дата окончания</div><div class="search-info-item">Сервис</div>
+                    <div class="search-info-item">Стратегия</div><div class="search-info-item">Места показа</div>
+                    <div class="search-info-item">Корректировки ставок</div><div class="search-info-item">Счетчик Метрики</div>
+                    <div class="search-info-item">Мониторинг сайта</div>
+                </div>
+            </div>
+            <div class="search-info-section">
+                <h4><span class="icon">3</span>По статистике</h4>
+                <div class="search-info-list">
+                    <div class="search-info-item">Расход</div><div class="search-info-item">Доход</div>
+                    <div class="search-info-item">ROI</div><div class="search-info-item">CPA</div>
+                    <div class="search-info-item">Средняя цена клика</div><div class="search-info-item">Средняя цена за 1000 показов</div>
+                    <div class="search-info-item">Ср. цена за тыс. OTS</div><div class="search-info-item">Показы</div>
+                    <div class="search-info-item">Клики</div><div class="search-info-item">CTR</div>
+                    <div class="search-info-item">Конверсии</div><div class="search-info-item">% конверсии</div>
+                    <div class="search-info-item">Отказы</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDescription(id) {
+            const element = document.getElementById(id);
+            const button = element.previousElementSibling;
+            element.classList.toggle('show');
+            if (button) button.classList.toggle('active');
+            localStorage.setItem('menu-' + id, element.classList.contains('show'));
+        }
+        function toggleTab(tab, tabId) {
+            const arrowIcon = tab.querySelector('.arrow-icon');
+            const tabDesc = document.getElementById(tabId);
+            if (tab.classList.contains('active') && arrowIcon.classList.contains('rotate')) {
+                tab.classList.remove('active');
+                arrowIcon.classList.remove('rotate');
+                tabDesc.classList.remove('show');
+                setTimeout(() => { tabDesc.style.display = 'none'; }, 300);
+            } else {
+                document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.querySelector('.arrow-icon').classList.remove('rotate'); });
+                document.querySelectorAll('.tab-description').forEach(el => { el.classList.remove('show'); setTimeout(() => { if (!el.classList.contains('show')) el.style.display = 'none'; }, 300); });
+                tab.classList.add('active');
+                arrowIcon.classList.add('rotate');
+                tabDesc.style.display = 'block';
+                setTimeout(() => { tabDesc.classList.add('show'); }, 10);
+            }
+        }
+        function toggleColumnDesc(id) {
+            const element = document.getElementById(id);
+            const arrow = event.target;
+            document.querySelectorAll('.column-description').forEach(desc => { 
+                if (desc.id !== id) {
+                    desc.classList.remove('show');
+                    const otherArrow = desc.previousElementSibling?.querySelector('.toggle-arrow');
+                    if (otherArrow) otherArrow.classList.remove('active');
+                }
+            });
+            element.classList.toggle('show');
+            arrow.classList.toggle('active');
+            localStorage.setItem('column-' + id, element.classList.contains('show'));
+        }
+        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+            dropdown.classList.toggle('show');
+            document.querySelectorAll('.filter-dropdown-content').forEach(d => { if (d.id !== id) d.classList.remove('show'); });
+        }
+        function openSearchInfo() { document.getElementById('searchInfo').classList.add('show'); document.getElementById('overlay').classList.add('show'); }
+        function closeSearchInfo() { document.getElementById('searchInfo').classList.remove('show'); document.getElementById('overlay').classList.remove('show'); }
+        document.addEventListener('click', function(e) { if (!e.target.closest('.filter-dropdown')) { document.querySelectorAll('.filter-dropdown-content').forEach(d => { d.classList.remove('show'); }); } });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSearchInfo(); });
+        window.onload = function() {
+            ['overview','campaigns','recommendations','conversions','statistics','library','tools','information','search','admin','clients'].forEach(item => {
+                if (localStorage.getItem('menu-' + item) === 'true') { const el = document.getElementById(item); el.classList.add('show'); if (el.previousElementSibling) el.previousElementSibling.classList.add('active'); }
+            });
+            ['col-number','col-type','col-name','col-status','col-budget','col-places','col-expense','col-impressions','col-clicks','col-conversions','col-cpa','col-cpc','col-ctr','col-income','col-drr'].forEach(id => { 
+                if (localStorage.getItem('column-' + id) === 'true') {
+                    document.getElementById(id).classList.add('show');
+                }
+            });
+            const campaignsTab = document.querySelector('.tab.active'); if (campaignsTab) campaignsTab.querySelector('.arrow-icon').classList.add('rotate');
+        };
+    </script>
+</body>
+</html>
